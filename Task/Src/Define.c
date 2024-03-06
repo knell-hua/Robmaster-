@@ -55,13 +55,13 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 //	}
 //}
 
-osStatus_t GM6020_Motor_Temp(GM6020_TypeDef *dst)
-{
-	if (dst->temp >80)
-		return osError;
-	else
-		return osOK;
-}
+//osStatus_t GM6020_Motor_Temp(GM6020_TypeDef *dst)
+//{
+//	if (dst->temp >80)
+//		return osError;
+//	else
+//		return osOK;
+//}
 
 /*遥控器数据处理*/
 int get_output(float joystick_position,float last_output) 
