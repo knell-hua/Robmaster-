@@ -25,6 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "Task_Init.h"
 
 /* USER CODE END Includes */
 
@@ -117,8 +118,10 @@ void StartDefaultTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
-  }
+    taskENTER_CRITICAL();
+    StartTask();
+    taskEXIT_CRITICAL();
+    vTaskDelete(NULL);  }
   /* USER CODE END StartDefaultTask */
 }
 

@@ -20,10 +20,11 @@
 extern uint8_t Remote_Receive_Data[18];
 extern uint8_t RxFlag,Init_Flag;
 extern DMA_HandleTypeDef hdma_usart1_rx;
-extern float Remote_Yaw_Target,Remote_Pitch_Target,joystick_position1,joystick_position2;
+extern float Remote_Yaw_Target,Remote_Pitch_Target;
+extern float joystick_position1,joystick_position2;
 extern float Expect_PitchInit,Expect_YawInit;
 extern float Yaw_Init,Pitch_Init;
-extern uint8_t Can_Send_Data[8],Can_Receive_DATA[8];
+extern uint8_t Can1_Send_Data[8],Can1_Receive_DATA[8];
 extern PID Gimbal_Speed_PID;
 extern PID_Smis Gimbal_Place_PID;
 extern GM6020_TypeDef Yaw,Pitch;

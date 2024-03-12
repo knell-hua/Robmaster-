@@ -1,17 +1,21 @@
 #include "Define.h"
 
+int cnt=0;
 uint8_t Remote_Receive_Data[18]={0};
 uint8_t RxFlag=0,Init_Flag=0;
-float Remote_Yaw_Target,Remote_Pitch_Target,joystick_position1,joystick_position2;
+float Remote_Yaw_Target,Remote_Pitch_Target;
+float joystick_position1,joystick_position2;
 float Expect_PitchInit=0,Expect_YawInit=0;
 float Yaw_Init=0,Pitch_Init=0;
-uint8_t Can_Send_Data[8]={0},Can_Receive_DATA[8]={0};
+uint8_t Can1_Send_Data[8]={0},Can1_Receive_DATA[8]={0};
+
 PID Gimbal_Speed_PID = { .Kp=10, .Ki=2, .Kd=1, .limit=200 };
 PID_Smis Gimbal_Place_PID = { .Kp=1, .Ki=1, .Kd=-2, .limit=100 };
+
 GM6020_TypeDef Yaw,Pitch;
 CAN_RxHeaderTypeDef header;
-int cnt=0;
 //WatchDog_TypeDef Gimbal_Dog_Yaw,Gimbal_Dog_Pitch;
+
 
 
 /*DMAªÿµ˜∫Ø ˝*/
@@ -30,14 +34,14 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
 	if(hcan->Instance==CAN1)
 	{
-		uint16_t ID = CAN_Receive_DataFrame(&hcan1,Can_Receive_DATA);     
+		uint16_t ID = CAN_Receive_DataFrame(&hcan1,Can1_Receive_DATA);     
 		switch(ID){             
 			case 0x205://yaw÷·
-				GM6020_Receive(&Yaw,Can_Receive_DATA);
+				GM6020_Receive(&Yaw,Can1_Receive_DATA);
 //	  		Feed_Dog(&Gimbal_Dog_Yaw);
 			  break;
 			case 0x206://pitch÷·
-				GM6020_Receive(&Pitch,Can_Receive_DATA);
+				GM6020_Receive(&Pitch,Can1_Receive_DATA);
 //		  	Feed_Dog(&Gimbal_Dog_Pitch);				
 				break;			
 			default: break;		

@@ -3,20 +3,14 @@
 /*云台任务*/
 void Gimbal_Control(void *pvParameters)
 {	
+	static portTickType currentTime;
 	for(;;)
-	{
-		/*云台归中*/
-		if(cnt==0&&Init_Flag==0)
+	{       
+		currentTime = xTaskGetTickCount();
+
+		if(Init_Flag==0)
 		{
 			Gimbal_Init();
-			cnt++;
-			if(cnt>800)
-			{
-				/*记录数据*/
-				Yaw_Init=Yaw.MchanicalAngle;
-				Pitch_Init=Pitch.MchanicalAngle;
-				Init_Flag=1; cnt=0;				
-			}
 		}
 		
 		/*控制云台*/
@@ -31,48 +25,57 @@ void Gimbal_Control(void *pvParameters)
 			PID_Control_Smis(Yaw.Angle, Remote_Yaw_Target, &Gimbal_Place_PID, Yaw.Speed);//实际值，期望值，PID参数，实际速度
 			PID_Control(Yaw.Speed, Gimbal_Place_PID.pid_out, &Gimbal_Speed_PID);//实际值，期望值，PID参数
 			limit(Gimbal_Speed_PID.pid_out,GM6020_LIMIT,-GM6020_LIMIT);//输出限幅
-			Can_Send_Data[0]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
-			Can_Send_Data[1]=((int16_t)Gimbal_Speed_PID.pid_out)%256;			
+			Can1_Send_Data[0]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
+			Can1_Send_Data[1]=((int16_t)Gimbal_Speed_PID.pid_out)%256;			
 			
 			/*pitch轴*/
 			PID_Control_Smis(Pitch.Angle, Remote_Pitch_Target, &Gimbal_Place_PID, Pitch.Speed);//实际值，期望值，PID参数，实际速度
 			PID_Control(Pitch.Speed, Gimbal_Place_PID.pid_out, &Gimbal_Speed_PID);//实际值，期望值，PID参数			
 			limit(Gimbal_Speed_PID.pid_out,GM6020_LIMIT,-GM6020_LIMIT);//输出限幅
-			Can_Send_Data[2]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
-			Can_Send_Data[3]=((int16_t)Gimbal_Speed_PID.pid_out)%256;			
+			Can1_Send_Data[2]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
+			Can1_Send_Data[3]=((int16_t)Gimbal_Speed_PID.pid_out)%256;			
 			
 			/*发送数据*/
-			CAN_Send_StdDataFrame(&hcan1,0x1FF,Can_Send_Data);
+			CAN_Send_StdDataFrame(&hcan1,0x1FF,Can1_Send_Data);
 			HAL_Delay(10);			 
 			RxFlag=0;
 		}
+	    vTaskDelayUntil(&currentTime, 2);
 	}
 }
 
 /*云台归中函数*/
 void Gimbal_Init()
 {
-	if(Init_Flag==0)
-	{
-		/*yaw轴*/
-		Expect_YawInit=QuickCentering(Yaw.MchanicalAngle,4000);
-		PID_Control_Smis(Yaw.MchanicalAngle, Expect_YawInit, &Gimbal_Place_PID, Yaw.Speed);
-		PID_Control(Yaw.Speed, Gimbal_Place_PID.pid_out, &Gimbal_Speed_PID);	
-		limit(Gimbal_Speed_PID.pid_out,GM6020_LIMIT,-GM6020_LIMIT);//输出限幅
-		Can_Send_Data[0]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
-		Can_Send_Data[1]=((int16_t)Gimbal_Speed_PID.pid_out)%256;			
+	cnt++;
+	
+	/*yaw轴*/
+	Expect_YawInit=QuickCentering(Yaw.MchanicalAngle,4000);
+	PID_Control_Smis(Yaw.MchanicalAngle, Expect_YawInit, &Gimbal_Place_PID, Yaw.Speed);
+	PID_Control(Yaw.Speed, Gimbal_Place_PID.pid_out, &Gimbal_Speed_PID);	
+	limit(Gimbal_Speed_PID.pid_out,GM6020_LIMIT,-GM6020_LIMIT);//输出限幅
+	Can1_Send_Data[0]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
+	Can1_Send_Data[1]=((int16_t)Gimbal_Speed_PID.pid_out)%256;			
 			
-		/*pitch轴*/	
-		Expect_PitchInit=QuickCentering(Pitch.MchanicalAngle,7000);
-		PID_Control_Smis(Pitch.MchanicalAngle, Expect_PitchInit, &Gimbal_Place_PID, Pitch.Speed);
-		PID_Control(Pitch.Speed, Gimbal_Place_PID.pid_out, &Gimbal_Speed_PID);					
-		limit(Gimbal_Speed_PID.pid_out,GM6020_LIMIT,-GM6020_LIMIT);//输出限幅
-		Can_Send_Data[2]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
-		Can_Send_Data[3]=((int16_t)Gimbal_Speed_PID.pid_out)%256;
+	/*pitch轴*/	
+	Expect_PitchInit=QuickCentering(Pitch.MchanicalAngle,7000);
+	PID_Control_Smis(Pitch.MchanicalAngle, Expect_PitchInit, &Gimbal_Place_PID, Pitch.Speed);
+	PID_Control(Pitch.Speed, Gimbal_Place_PID.pid_out, &Gimbal_Speed_PID);					
+	limit(Gimbal_Speed_PID.pid_out,GM6020_LIMIT,-GM6020_LIMIT);//输出限幅
+	Can1_Send_Data[2]=((int16_t)Gimbal_Speed_PID.pid_out)/256;
+	Can1_Send_Data[3]=((int16_t)Gimbal_Speed_PID.pid_out)%256;
 			
-		/*发送数据*/
-		CAN_Send_StdDataFrame(&hcan1,0x1FF,Can_Send_Data);
-		HAL_Delay(10);			 
-	}
+	/*发送数据*/
+	CAN_Send_StdDataFrame(&hcan1,0x1FF,Can1_Send_Data);
+	HAL_Delay(10);			 
 
+
+	if(cnt>800)
+	{
+		/*记录数据*/
+		Yaw_Init=Yaw.MchanicalAngle;
+		Pitch_Init=Pitch.MchanicalAngle;
+		Init_Flag=1; 
+		cnt=0;				
+	}
 }
