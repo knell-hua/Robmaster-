@@ -20,13 +20,6 @@ void PID_Control(float current, float expected, PID *parameter) {
                          parameter->Kd * (parameter->error_now - parameter->error_last);
 }
 
-////参数(PID结构体,外环目标值,外环反馈值,内环反馈值)
-//void PID_CascadeCalc(CascadePID *pid,float outerRef,float outerFdb,float innerFdb)
-//{
-//    PID_Control(outerFdb,outerRef,&pid->outer);//计算外环
-//    PID_Control(innerFdb,pid->outer.pid_out,&pid->inner);//计算内环
-//    pid->output=pid->inner.pid_out;//内环输出就是串级PID的输出
-//}
 
 float PID_Increment(float current, float expect, PID_ADD *parameter) {
     parameter->error_now = expect - current;

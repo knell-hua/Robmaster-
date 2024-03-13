@@ -22,6 +22,7 @@
 #include "stm32f4xx_it.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "Define.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -222,6 +223,8 @@ void USART1_IRQHandler(void)
 		Remote_Rx(Remote_Receive_Data);//数据拼接处理
 		HAL_UART_DMAStop(&huart1);
 		HAL_UART_IdleCpltCallback(&huart1);
+		
+		Feed_Dog(&Gimbal_Dog);//喂狗
 	}
   /* USER CODE END USART1_IRQn 1 */
 }
