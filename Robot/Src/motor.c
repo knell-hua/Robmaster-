@@ -10,6 +10,68 @@
 #ifdef HAL_CAN_MODULE_ENABLED
 
 /**
+ * @brief  电机检测是否堵转
+ * @param  motor: 电机结构体
+ * @retval 1: 堵转 0: 未堵转
+ */
+int8_t Motor_DetectStuck(RM3508_TypeDef *motor)
+{
+	if(motor-> Speed == 0 && abs(motor -> TorqueCurrent) > 100)
+	{
+		motor->cnt++;
+		if(motor->cnt > 10)
+		{
+			motor->cnt = 0;
+			return 1;
+		}
+		return 0;
+	}
+	else
+	{
+		motor->cnt = 0;
+		return 0;
+	}
+}
+
+int8_t Motor_DetectStuck2(M2006_TypeDef *motor)
+{
+	if(abs(motor-> Speed) < 10 && abs(motor -> TorqueCurrent) > 100)
+	{
+		motor->cnt++;
+		if(motor->cnt > 20)
+		{
+			motor->cnt = 0;
+			return 1;
+		}
+		return 0;
+	}
+	else
+	{
+		motor->cnt = 0;
+		return 0;
+	}
+}
+
+int8_t Motor_DetectStuck3(M2006_TypeDef *motor, float target)
+{
+	if(abs(motor-> Speed) < 10 && target != 0)
+	{
+		motor->cnt++;
+		if(motor->cnt > 20)
+		{
+			motor->cnt = 0;
+			return 1;
+		}
+		return 0;
+	}
+	else
+	{
+		motor->cnt = 0;
+		return 0;
+	}
+}
+
+/**
  * @brief 用转矩电流计算得到功率值
  * @param[in] speed 电机速度
  * @param[in] current 转矩电流
@@ -90,7 +152,8 @@ void GM6020_Receive(GM6020_TypeDef *Dst, uint8_t *Data) {
 void M2006_Receive(M2006_TypeDef *Dst, uint8_t *Data) {
     Dst->MchanicalAngle = (uint16_t)(Data[0] << 8 | Data[1]);
     Dst->Speed = (int16_t)(Data[2] << 8 | Data[3]);
-
+	Dst->TorqueCurrent = (uint16_t)(Data[4] << 8 | Data[5]);
+	
     int16_t diff = Dst->MchanicalAngle - Dst->LsatAngle;
 
     if (diff > 4000)

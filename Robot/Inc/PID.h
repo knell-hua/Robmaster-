@@ -23,7 +23,7 @@ extern "C" {
         IN = MIN;           \
     if (IN > MAX)           \
         IN = MAX
-
+#define constrain(x, min, max)	((x>max)?max:(x<min?min:x))
 /**
  * @brief 标准位置式PID参数
  */
@@ -64,6 +64,25 @@ typedef struct {
     float increament;   //!<@brief PID增量
 } PID_ADD;
 
+
+typedef struct pid_ctrl {
+	float	target;
+	float	measure;
+	float 	err;
+	float 	last_err;
+	float	kp;
+	float 	ki;
+	float 	kd;
+	float 	pout;
+	float 	iout;
+	float 	dout;
+	float 	out;
+	float	integral;
+	float 	integral_max;
+	float 	out_max;
+} pid_ctrl_t;
+
+
 /**
  * @brief 标准位置式PID
  * @param[in] current 实际值
@@ -71,7 +90,7 @@ typedef struct {
  * @param[in] parameter PID参数
  */
 void PID_Control(float current, float expected, PID *data);
-
+void PID_Control_Yaw(PID *parameter);
 /**
  * @brief 带史密斯预估器的位置式PID
  * @param[in] current 实际值
@@ -89,6 +108,10 @@ void PID_Control_Smis(float current, float expected, PID_Smis *data, float speed
  * @return PID增量
  */
 float PID_Increment(float current, float expect, PID_ADD *parameter);
+
+
+void Single_Pid_Ctrl(pid_ctrl_t *pid);
+
 
 #ifdef __cplusplus
 }

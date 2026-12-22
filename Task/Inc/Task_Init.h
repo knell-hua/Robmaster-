@@ -1,15 +1,45 @@
+/*!
+ * @file    Task_Init.h
+ * @author  杨文岐 
+ * @date    2024.3.19
+ * @brief   初始化任务头文件
+ */
+
 #ifndef __TASK_INIT__H__
 #define __TASK_INIT__H__
 
 #include "Define.h"
 
-/*云台控制*/
-void Gimbal_Control(void *pvParameters);
+/**
+* @brief 镖架移动任务
+*/
+void Task_Move(void *pvParameters);
 
-/*看门狗轮询*/
-void WatchDog_Task(void *pvParameters);
+/**
+* @brief 发射任务
+*/
+void Task_Shoot(void *pvParameters);
 
-/*创建任务*/
+/**
+* @brief 裁判系统解包任务
+*/
+void Task_Referee(void *pvParameters);
+
+/**
+* @brief 保护任务
+*/
+void Task_Protect(void *pvParameters);
+
+/**
+* @brief 视觉通信任务
+*/
+void Task_Vision(void *pvParameters);
+
+void Task_Check(void *pvParameters);
+
+/**
+* @brief 初始化任务
+*/
 void StartTask(void);
 
 #endif

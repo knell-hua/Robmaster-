@@ -61,6 +61,20 @@ void kalman_Init(kalman_filter_t *p, float T_Q, float T_R);
   */
 float Kalman_Filter(kalman_filter_t *p, float dat);
 
+typedef struct {
+    float q;        // 过程噪声协方差（系统噪声）
+    float r;        // 测量噪声协方差
+    float p;        // 估计误差协方差
+    float k;        // 卡尔曼增益
+    float x;        // 最优估计值（滤波后输出）
+} KalmanFilter;
+
+extern KalmanFilter kf_l, kf_r;    // 全局滤波器实例
+
+void Kalman_Init(KalmanFilter *kf, float q, float r, float p, float initial_value);
+float Kalman_Update(KalmanFilter *kf, float measurement);
+
+
 #ifdef __cplusplus
 }
 #endif

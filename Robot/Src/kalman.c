@@ -20,4 +20,23 @@ float Kalman_Filter(kalman_filter_t *p, float dat) {
     p->X_last = p->X_now;
     return p->X_now;
 }
- 
+
+void Kalman_Init(KalmanFilter *kf, float q, float r, float p, float initial_value) {
+    kf->q = q;
+    kf->r = r;
+    kf->p = p;
+    kf->x = initial_value;  // 初始值（如零点校准后的0）
+}
+
+
+float Kalman_Update(KalmanFilter *kf, float measurement) {
+    // 预测阶段
+    kf->p = kf->p + kf->q;  // 更新估计误差协方差
+
+    // 更新阶段
+    kf->k = kf->p / (kf->p + kf->r);               // 计算卡尔曼增益
+    kf->x = kf->x + kf->k * (measurement - kf->x); // 最优估计
+    kf->p = (1 - kf->k) * kf->p;                  // 更新协方差
+
+    return kf->x; // 返回滤波后的值
+}

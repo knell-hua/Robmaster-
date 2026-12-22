@@ -86,7 +86,7 @@ extern RC_Ctl_t RC_CtrlData;
 
 /**
  * @brief 遥控器数据接收函数
- * @param[in] RxMsg 遥控器串口原始数据
+ * @param[in] RxMsg 遥控器串口原始数据        
  */
 void Remote_Rx(unsigned char *RxMsg);
 

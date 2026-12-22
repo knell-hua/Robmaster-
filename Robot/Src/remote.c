@@ -2,16 +2,15 @@
 
 RC_Ctl_t RC_CtrlData = {.rc = {1024, 1024, 1024, 1024, 2, 1}};     //!<@brief remote control data
 
-__weak void RemoteControlProcess(Remote *rc) {
+__weak void Debug_Model(Remote *rc) {
     UNUSED(rc);
 }
 
-__weak void MouseKeyControlProcess(Mouse *mouse, Key_t key, Key_t Lastkey) {
-    UNUSED(mouse);
-    UNUSED(key);
+__weak void Compete_Model(Remote *rc) {
+    UNUSED(rc);
 }
 
-__weak void STOPControlProcess(void){
+__weak void Emergency_Stop_Model(void){
     return;
 }
 
@@ -53,18 +52,19 @@ void Remote_Rx(unsigned char *RxMsg) {
 
     switch (RC_CtrlData.rc.s2) {
         case REMOTE_INPUT:
-            //遥控器控制模式
-            RemoteControlProcess(&(RC_CtrlData.rc));
+            // 调试模式
+            Debug_Model(&(RC_CtrlData.rc));
             break;
         case KEY_MOUSE_INPUT:
-            //键鼠控制模式
-            MouseKeyControlProcess(&RC_CtrlData.mouse, RC_CtrlData.key, RC_CtrlData.Lastkey);
+            // 比赛模式
+            Compete_Model(&(RC_CtrlData.rc));
             break;
         case STOP:
-			//急停模式
-            STOPControlProcess();
+			// 急停模式
+            Emergency_Stop_Model();
             break;
     }
+	
     RC_CtrlData.mouse.last_press_l = RC_CtrlData.mouse.press_l;
     RC_CtrlData.mouse.last_press_r = RC_CtrlData.mouse.press_r;
     RC_CtrlData.Lastkey = RC_CtrlData.key;

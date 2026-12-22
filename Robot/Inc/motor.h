@@ -22,6 +22,8 @@ RMLIB_CPP_BEGIN
 #define M2006_LIMIT  10000  //!<@brief M2006 的输出限幅
 #define RM6623_LIMIT 32767  //!<@brief RM6623的输出限幅(找不到了)
 
+extern float pressing_target;
+
 /**
  * @brief RM3508电机数据结构体
  */
@@ -29,6 +31,7 @@ typedef struct {
     uint16_t MchanicalAngle;    //!<@brief 机械角度
     int16_t Speed;              //!<@brief 转速
     int16_t TorqueCurrent;      //!<@brief 转矩电流
+	int16_t cnt;
     uint8_t temp;               //!<@brief 温度
     float Power;                //!<@brief 功率
     uint16_t LsatAngle;         //!<@brief 上一次的机械角度
@@ -81,8 +84,10 @@ typedef struct {
  * @brief M2006电机数据结构体
  */
 typedef struct {
+	int16_t cnt;
     uint16_t MchanicalAngle;    //!<@brief 机械角度
     int16_t Speed;              //!<@brief 转速
+	int16_t TorqueCurrent;      //!<@brief 转矩电流
     uint16_t LsatAngle;         //!<@brief 上一次的机械角度
     int16_t r;                  //!<@brief 圈数
     int32_t Angle;              //!<@brief 连续化机械角度 @warning 由于启动时角度不确定，启动时连续化角度可能有一圈的偏差
@@ -102,6 +107,16 @@ typedef struct {
     float Angle_DEG;            //!<@brief 连续化角度制角度 @warning 由于启动时角度不确定，启动时连续化角度可能有一圈的偏差
 } RM6623_TypeDef;
 
+/**
+ * @brief  电机检测是否堵转
+ * @param  motor: 电机结构体
+ * @retval 1: 堵转 0: 未堵转
+ */
+int8_t Motor_DetectStuck(RM3508_TypeDef *motor);
+
+int8_t Motor_DetectStuck2(M2006_TypeDef *motor);
+
+int8_t Motor_DetectStuck3(M2006_TypeDef *motor, float target);
 /**
  * @brief RM6623数据接收
  * @param[out] Dst RM6623电机数据结构体指针
